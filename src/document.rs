@@ -8,6 +8,7 @@ use crate::enums::{ConvertErrorAction, CryptoAlgorithm, PageSize, PdfFormat, Rot
 use crate::errors::PdfError;
 use crate::extern_c::*;
 use crate::generate_fn;
+use crate::pdf_font::PdfFont;
 use crate::pdf_sign_status::PdfSignStatus;
 use crate::permissions::Permissions;
 use crate::product_info::ProductInfo;
@@ -2520,6 +2521,40 @@ impl Document {
         })?;
 
         Ok(parsed.layers)
+    }
+
+    /// Returns list fonts' names from a PDF-document.
+    ///
+    /// The fonts are returned as a `Vec` of `PdfFont` structs, deserialized from a JSON string.
+    /// Each struct includes the font's properties such as base font, name, and embedding status.
+    ///
+    /// See also: `pdf_font.rs`
+    ///
+    /// # Returns
+    /// Returns `Ok(Vec<PdfFont>)` on success, or `Err(PdfError)` if the operation fails.
+    pub fn get_fonts(&self) -> Result<Vec<PdfFont>, PdfError> {
+        debug_println!("call Document::get_fonts()");
+        let mut error: std::mem::MaybeUninit<*const c_char> = std::mem::MaybeUninit::uninit();
+        let ret_val: *const c_char =
+            unsafe { PDFDocument_GetFonts(self.pdfdocumentclass, error.as_mut_ptr()) };
+        let error_str = Self::get_error(&mut error);
+        if !error_str.is_empty() {
+            debug_println!("error Document::get_fonts(): {error_str:?}");
+            return Err(PdfError::CoreExceptionError(error_str));
+        }
+        if ret_val.is_null() {
+            return Err(PdfError::CoreExceptionError(
+                "get_fonts: unexpected null result".to_string(),
+            ));
+        }
+        let json_str = unsafe { CStr::from_ptr(ret_val) }
+            .to_str()
+            .map(|s| s.to_owned())
+            .unwrap();
+        unsafe { c_free_string(ret_val as *mut c_char) };
+        serde_json::from_str::<Vec<PdfFont>>(&json_str).map_err(|e| {
+            PdfError::CoreExceptionError(format!("get_fonts: failed to parse JSON: {e}"))
+        })
     }
 }
 

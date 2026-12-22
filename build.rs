@@ -2,12 +2,11 @@ use std::{
     env,
     error::Error,
     fs::{self, File},
-    io::{BufReader, Read},
+    io::Read,
     os,
     path::Path,
 };
 
-use bzip2::read::BzDecoder;
 use sha2::{Digest, Sha256};
 
 fn main() -> Result<(), Box<dyn Error>> {
@@ -48,10 +47,10 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     let lib_path = lib_dir.join(&lib_name);
 
-    // If library does not exist, attempt to extract from .bz2 archive
+    // If library does not exist, attempt to extract from .zst archive
     if !lib_path.exists() {
-        let compressed_path = lib_dir.join(format!("{}.bz2", lib_name));
-        let checksum_path = lib_dir.join(format!("{}.bz2.sha256", lib_name));
+        let compressed_path = lib_dir.join(format!("{}.zst", lib_name));
+        let checksum_path = lib_dir.join(format!("{}.zst.sha256", lib_name));
 
         if !compressed_path.exists() {
             return Err(format!(
@@ -107,10 +106,19 @@ fn main() -> Result<(), Box<dyn Error>> {
 
         // Decompress the archive to extract the library
         println!("Decompressing {}", compressed_path.display());
-        let archive_file = File::open(&compressed_path)?;
-        let mut decoder = BzDecoder::new(BufReader::new(archive_file));
-        let mut out_file = File::create(&lib_path)?;
-        std::io::copy(&mut decoder, &mut out_file)?;
+        // Unpack to a temporary file and rename it only on success, so that a failed
+        // or interrupted build never leaves a truncated library behind
+        let tmp_path = lib_dir.join(format!("{}.{}.tmp", lib_name, std::process::id()));
+        let unpacked = File::open(&compressed_path)
+            .and_then(|archive| {
+                let mut out_file = File::create(&tmp_path)?;
+                zstd::stream::copy_decode(archive, &mut out_file)
+            })
+            .and_then(|_| fs::rename(&tmp_path, &lib_path));
+        if let Err(e) = unpacked {
+            let _ = fs::remove_file(&tmp_path);
+            return Err(format!("Failed to unpack {}: {}", compressed_path.display(), e).into());
+        }
         println!("Decompressed to {}", lib_path.display());
     }
 

@@ -4,6 +4,12 @@
 /lib/*.so.bz2.sha256
 /lib/*.dylib.bz2
 /lib/*.dylib.bz2.sha256
+/lib/*.dll.zst
+/lib/*.dll.zst.sha256
+/lib/*.so.zst
+/lib/*.so.zst.sha256
+/lib/*.dylib.zst
+/lib/*.dylib.zst.sha256
 /lib/*.lib
 /lib/*.dll
 /lib/*.so

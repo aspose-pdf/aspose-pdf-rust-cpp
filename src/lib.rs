@@ -3,6 +3,7 @@ mod document_gen_fn;
 mod enums;
 mod errors;
 mod extern_c;
+mod pdf_font;
 mod pdf_sign_status;
 mod permissions;
 mod product_info;
@@ -11,6 +12,7 @@ mod utils;
 pub use document::Document;
 pub use enums::{ConvertErrorAction, CryptoAlgorithm, PageSize, PdfFormat, Rotation, SignStatus};
 pub use errors::PdfError;
+pub use pdf_font::PdfFont;
 pub use pdf_sign_status::PdfSignStatus;
 pub use permissions::Permissions;
 pub use product_info::ProductInfo;
@@ -1244,6 +1246,35 @@ mod test {
         assert!(
             extracted.contains("Name: Alice Johnson"),
             "Extracted text lost non-redacted content"
+        );
+
+        Ok(())
+    }
+
+    #[test]
+    fn pdf_get_fonts() -> Result<(), Box<dyn std::error::Error>> {
+        // Create a new document instance
+        let pdf = Document::new()?;
+
+        // Add a page and some text content
+        pdf.page_add()?;
+        pdf.page_add_text(1, "Test content")?;
+
+        // Save the document to ensure internal structures are updated
+        pdf.save()?;
+
+        // Retrieve fonts from the document
+        let fonts = pdf.get_fonts()?;
+        let mut font_map = std::collections::HashMap::new();
+        for f in fonts {
+            font_map.insert(f.font_name.clone(), f);
+        }
+
+        // Check expected fonts regardless of slice order
+        assert_eq!(font_map.get("Helvetica").unwrap().font_name, "Helvetica");
+        assert_eq!(
+            font_map.get("OpenSansRegular").unwrap().font_name,
+            "OpenSansRegular"
         );
 
         Ok(())

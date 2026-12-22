@@ -290,6 +290,10 @@ extern "C" {
         opacity: c_double,
         error: *mut *const c_char,
     );
+    pub fn PDFDocument_GetFonts(
+        pdfdocumentclass: *const c_void,
+        error: *mut *const c_char,
+    ) -> *const c_char;
     pub fn PDFDocument_Page_get_Count(
         pdfdocumentclass: *const c_void,
         error: *mut *const c_char,

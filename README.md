@@ -32,6 +32,8 @@ Contains unique features for converting PDF to other formats.
     Remove annotations, attachments, blank pages, bookmarks, hidden text, images, tables, watermark, headers, footers, and embedded JavaScript code.
   - `embed_fonts`, `unembed_fonts`, `replace_font`
     Embed and unembed fonts a PDF-document, and replaces font.
+  - `get_fonts`
+    Return list fonts' names from a PDF-document.
   - `reverse_pages`, `reorder_pages`
     Reverse the order of pages in PDF-document, and reorder pages.
   - `redact_text`
@@ -143,7 +145,7 @@ The platform-specific version of the dynamic library from the 'lib'-folder in th
 
 ### Installation from Aspose website
 
-This package includes a large file which is stored as a bzip2 archive.
+This package includes a large file which is stored as a Zstandard (`.zst`) archive.
 
 1. **Download** the archive **Aspose.PDF for Rust via C++** from the official Aspose website.
    The latest (most recent) version is listed at the top and is downloaded by default when you click the **Download** button.
@@ -175,16 +177,16 @@ This package includes a large file which is stored as a bzip2 archive.
      asposepdf = { path = "{path}/asposepdf" }
      ```
 
-4. **Build** your project (`cargo build`). On the first build, the dynamic library for your platform will be unpacked automatically from the `.bz2` archive in the `lib` folder. This may cause a short delay.
+4. **Build** your project (`cargo build`). On the first build, the dynamic library for your platform will be unpacked automatically from the `.zst` archive in the `lib` folder. This may cause a short delay.
 
 > **Notes**
-> - The `lib` folder contains all platform-specific `.bz2` archives with corresponding `.sha256` checksum files.
+> - The `lib` folder contains all platform-specific `.zst` archives with corresponding `.sha256` checksum files.
 > - If the checksum file is missing or invalid, the build will fail.
 > - Update the library by replacing the extracted files with a newer archive version.
 
 ### Installation from GitHub
 
-This package includes precompiled native libraries (`.dll`, `.so`, `.dylib`) which are stored as compressed `.bz2` archives inside the GitHub repository.
+This package includes precompiled native libraries (`.dll`, `.so`, `.dylib`) which are stored as compressed `.zst` archives inside the GitHub repository.
 
 1. **Add** the library as a dependency in your Rust project. You can do this in two ways:
 
@@ -206,17 +208,17 @@ This package includes precompiled native libraries (`.dll`, `.so`, `.dylib`) whi
 		> asposepdf = { git = "https://github.com/aspose-pdf/aspose-pdf-rust-cpp.git", tag = "v1.25.7" }
 		> ```
 
-2. **Build** your project (`cargo build`). On the first build, the appropriate dynamic library for your platform will be automatically unpacked from the `.bz2` archive in the `lib` folder. This may cause a short delay.
+2. **Build** your project (`cargo build`). On the first build, the appropriate dynamic library for your platform will be automatically unpacked from the `.zst` archive in the `lib` folder. This may cause a short delay.
 
 > **Notes**
 > - You do not need to manually download or extract any files — everything is included in the GitHub repository.
-> - All `.bz2` archives have matching `.sha256` checksum files. The checksum is verified before unpacking.
+> - All `.zst` archives have matching `.sha256` checksum files. The checksum is verified before unpacking.
 > - If the checksum verification fails or the archive is missing, the build will fail with a detailed error.
 > - The build script links the appropriate native library and ensures runtime availability using platform-specific options.
 
 ### Installation from crates.io
 
-This package is available on [crates.io](https://crates.io/crates/asposepdf) and includes a build script that automatically extracts the required native library (`.dll`, `.so`, or `.dylib`) from a compressed `.bz2` archive during the build process.
+This package is available on [crates.io](https://crates.io/crates/asposepdf) and includes a build script that automatically extracts the required native library (`.dll`, `.so`, or `.dylib`) from a compressed `.zst` archive during the build process.
 
 1. **Add** the library as a dependency in your Rust project. You can do this in two ways:
 
@@ -235,7 +237,7 @@ This package is available on [crates.io](https://crates.io/crates/asposepdf) and
 
 2. **Set the path** to the directory containing the native libraries and download the required files:
 
-   - **Set the environment variable `ASPOSE_PDF_LIB_DIR`** to point to the folder where you will place the native `.bz2` archives, their `.sha256` checksum files, and the extracted native libraries (`.dll`, `.so`, `.dylib`, and for Windows also `.lib`):
+   - **Set the environment variable `ASPOSE_PDF_LIB_DIR`** to point to the folder where you will place the native `.zst` archives, their `.sha256` checksum files, and the extracted native libraries (`.dll`, `.so`, `.dylib`, and for Windows also `.lib`):
 
      - On Linux/macOS:
        ```bash
@@ -252,32 +254,32 @@ This package is available on [crates.io](https://crates.io/crates/asposepdf) and
        $env:ASPOSE_PDF_LIB_DIR = "C:\path\to\lib"
        ```
 
-   - **Download the required `.bz2` archives** and checksum files from the GitHub repository's [`lib/` folder](https://github.com/aspose-pdf/aspose-pdf-rust-cpp/tree/main/lib) and **place them** into the folder set in `ASPOSE_PDF_LIB_DIR`:
+   - **Download the required `.zst` archives** and checksum files from the GitHub repository's [`lib/` folder](https://github.com/aspose-pdf/aspose-pdf-rust-cpp/tree/main/lib) and **place them** into the folder set in `ASPOSE_PDF_LIB_DIR`:
 
      - For **Linux x64**, download:
-       - `libAsposePDFforRust_linux_amd64.so.bz2`
-       - `libAsposePDFforRust_linux_amd64.so.bz2.sha256`
+       - `libAsposePDFforRust_linux_amd64.so.zst`
+       - `libAsposePDFforRust_linux_amd64.so.zst.sha256`
 
      - For **macOS x86_64**, download:
-       - `libAsposePDFforRust_darwin_amd64.dylib.bz2`
-       - `libAsposePDFforRust_darwin_amd64.dylib.bz2.sha256`
+       - `libAsposePDFforRust_darwin_amd64.dylib.zst`
+       - `libAsposePDFforRust_darwin_amd64.dylib.zst.sha256`
 
      - For **macOS arm64**, download:
-       - `libAsposePDFforRust_darwin_arm64.dylib.bz2`
-       - `libAsposePDFforRust_darwin_arm64.dylib.bz2.sha256`
+       - `libAsposePDFforRust_darwin_arm64.dylib.zst`
+       - `libAsposePDFforRust_darwin_arm64.dylib.zst.sha256`
 
      - For **Windows x64**, download:
-       - `AsposePDFforRust_windows_amd64.dll.bz2`
-       - `AsposePDFforRust_windows_amd64.dll.bz2.sha256`
+       - `AsposePDFforRust_windows_amd64.dll.zst`
+       - `AsposePDFforRust_windows_amd64.dll.zst.sha256`
        - `AsposePDFforRust_windows_amd64.lib` (native import library, not compressed)
 
 		> **Note:** You need to manually download these files from GitHub and place them into the directory pointed by `ASPOSE_PDF_LIB_DIR`.  
-		> The build script will automatically unpack the native libraries from the `.bz2` archives on first build.
+		> The build script will automatically unpack the native libraries from the `.zst` archives on first build.
 
 3. **Build** your project (`cargo build`). On the first build, the native library matching your platform will be automatically extracted and linked. This step may take a few seconds.
 
 > **Notes**
-> - You must provide the folder containing the `.bz2` and `.sha256` files separately, as these binary archives are not distributed via crates.io.
+> - You must provide the folder containing the `.zst` and `.sha256` files separately, as these binary archives are not distributed via crates.io.
 > - If the required archive is missing or the checksum fails, the build will fail with a detailed error.
 > - The same binary files used for installation via GitHub or the Aspose website can be reused here.
 
